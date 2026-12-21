@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 
 using DnsClient;
 using DnsClient.Protocol;
@@ -67,6 +67,21 @@ public class TelnetControllerTests
 			NullLogger<TelnetController>.Instance, lookupClient, connection, "example.com", "A", 8080);
 
 		Assert.Equal("正連線到 example.com...無法開啟到主機的連線， 在連接埠 8080: 連線失敗", result);
+	}
+
+	[Fact]
+	public async Task GetTelnetAsync_WithIpAddress_ConnectsWithoutDnsLookup()
+	{
+		var lookupClient = CreateLookupClient();
+		var connection = Substitute.For<ITcpConnection>();
+		connection.Connected.Returns(true);
+
+		var result = await CreateController().GetTelnetAsync(
+			NullLogger<TelnetController>.Instance, lookupClient, connection, "127.0.0.1", "A", 8080);
+
+		Assert.Equal("正連線到 127.0.0.1...開啟到主機的連線， 在連接埠 8080: 連線成功", result);
+		await connection.Received(1).ConnectAsync("127.0.0.1", 8080, Arg.Any<CancellationToken>());
+		await lookupClient.DidNotReceiveWithAnyArgs().QueryAsync(default!, default, default, default);
 	}
 
 	[Fact]

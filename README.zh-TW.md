@@ -1,4 +1,4 @@
-# ghlearning-network-telnet-sample
+﻿# ghlearning-network-telnet-sample
 
 [![.NET](https://github.com/gordon-hung/ghlearning-network-telnet-sample/actions/workflows/dotnet.yml/badge.svg)](https://github.com/gordon-hung/ghlearning-network-telnet-sample/actions/workflows/dotnet.yml) [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/gordon-hung/ghlearning-network-telnet-sample) [![codecov](https://codecov.io/gh/gordon-hung/ghlearning-network-telnet-sample/graph/badge.svg)](https://codecov.io/gh/gordon-hung/ghlearning-network-telnet-sample)
 
@@ -31,7 +31,7 @@ telnet google.com 443
 
 | 方法 | 路由 | 說明 |
 |---|---|---|
-| GET | `/api/telnet/{domain}?queryType=A&port=443` | 回傳連線成功（`連線成功`）、逾時（`逾時連線`）或失敗（`連線失敗`）的訊息。 |
+| GET | `/api/telnet/{domain}?queryType=A&port=443` | 回傳連線成功（`連線成功`）、逾時（`逾時連線`）或失敗（`連線失敗`）的訊息。`{domain}` 可為主機名稱或 IP 位址。 |
 | GET | `/api/info` | 機器名稱、主機名稱、主機 IP、執行環境、作業系統版本與處理器數量。 |
 | GET | `/healthz` | 健康檢查。 |
 

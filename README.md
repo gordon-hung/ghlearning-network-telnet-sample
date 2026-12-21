@@ -1,4 +1,4 @@
-# ghlearning-network-telnet-sample
+﻿# ghlearning-network-telnet-sample
 
 [![.NET](https://github.com/gordon-hung/ghlearning-network-telnet-sample/actions/workflows/dotnet.yml/badge.svg)](https://github.com/gordon-hung/ghlearning-network-telnet-sample/actions/workflows/dotnet.yml) [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/gordon-hung/ghlearning-network-telnet-sample) [![codecov](https://codecov.io/gh/gordon-hung/ghlearning-network-telnet-sample/graph/badge.svg)](https://codecov.io/gh/gordon-hung/ghlearning-network-telnet-sample)
 
@@ -31,7 +31,7 @@ telnet google.com 443
 
 | Method | Route | Description |
 |---|---|---|
-| GET | `/api/telnet/{domain}?queryType=A&port=443` | Returns a message saying whether the connection succeeded (`連線成功`), timed out (`逾時連線`) or failed (`連線失敗`). |
+| GET | `/api/telnet/{domain}?queryType=A&port=443` | Returns a message saying whether the connection succeeded (`連線成功`), timed out (`逾時連線`) or failed (`連線失敗`). `{domain}` may be a host name or an IP address. |
 | GET | `/api/info` | Machine name, host name, host IP, environment, OS version and processor count. |
 | GET | `/healthz` | Health check. |
 

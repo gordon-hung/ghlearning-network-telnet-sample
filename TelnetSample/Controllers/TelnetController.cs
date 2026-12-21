@@ -31,14 +31,18 @@ public class TelnetController : ControllerBase
 	{
 		try
 		{
-			var result = await lookupClient.QueryAsync(
-				query: domain,
-				queryType: (QueryType)Enum.Parse(typeof(QueryType), queryType),
-				cancellationToken: HttpContext.RequestAborted)
-				.ConfigureAwait(false);
+			// An IP address literal is used directly; anything else is resolved through DNS first.
+			if (!IPAddress.TryParse(domain, out var ipAddress))
+			{
+				var result = await lookupClient.QueryAsync(
+					query: domain,
+					queryType: (QueryType)Enum.Parse(typeof(QueryType), queryType),
+					cancellationToken: HttpContext.RequestAborted)
+					.ConfigureAwait(false);
 
-			if (!IPAddress.TryParse(result.Answers.ARecords()?.FirstOrDefault()?.Address.ToString(), out var ipAddress))
-				throw new ArgumentException(string.Format("{0} is not a valid IP address.", domain));
+				if (!IPAddress.TryParse(result.Answers.ARecords()?.FirstOrDefault()?.Address.ToString(), out ipAddress))
+					throw new ArgumentException(string.Format("{0} is not a valid IP address.", domain));
+			}
 
 			await tcpConnection.ConnectAsync(ipAddress.ToString(), port, HttpContext.RequestAborted)
 				.ConfigureAwait(false);
