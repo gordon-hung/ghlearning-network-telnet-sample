@@ -5,6 +5,8 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text.Json.Serialization;
 
+using TelnetSample.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -30,6 +32,7 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services
 	.AddTransient<TcpClient>()
+	.AddTransient<ITcpConnection, TcpConnection>()
 	.AddTransient<ILookupClient, LookupClient>();
 
 builder.Services.AddHealthChecks();

@@ -1,7 +1,8 @@
 ﻿using System.Net;
-using System.Net.Sockets;
 using DnsClient;
 using Microsoft.AspNetCore.Mvc;
+
+using TelnetSample.Services;
 
 namespace TelnetSample.Controllers;
 [Route("api/[controller]")]
@@ -13,7 +14,7 @@ public class TelnetController : ControllerBase
 	/// </summary>
 	/// <param name="logger">The logger.</param>
 	/// <param name="lookupClient">The lookup client.</param>
-	/// <param name="tcpClient">The TCP client.</param>
+	/// <param name="tcpConnection">The TCP connection.</param>
 	/// <param name="domain">The domain.</param>
 	/// <param name="queryType">Type of the query.</param>
 	/// <param name="port">The port.</param>
@@ -23,7 +24,7 @@ public class TelnetController : ControllerBase
 	public async ValueTask<string> GetTelnetAsync(
 		[FromServices] ILogger<TelnetController> logger,
 		[FromServices] ILookupClient lookupClient,
-		[FromServices] TcpClient tcpClient,
+		[FromServices] ITcpConnection tcpConnection,
 		string domain = "google.com",
 		[FromQuery] string queryType = "A",
 		[FromQuery] int port = 443)
@@ -39,14 +40,14 @@ public class TelnetController : ControllerBase
 			if (!IPAddress.TryParse(result.Answers.ARecords()?.FirstOrDefault()?.Address.ToString(), out var ipAddress))
 				throw new ArgumentException(string.Format("{0} is not a valid IP address.", domain));
 
-			await tcpClient.ConnectAsync(ipAddress.ToString(), port)
+			await tcpConnection.ConnectAsync(ipAddress.ToString(), port, HttpContext.RequestAborted)
 				.ConfigureAwait(false);
 
 			var timeoutCount = 0;
 			var timeoutMaxCount = 15;
 			do
 			{
-				if (tcpClient.Connected)
+				if (tcpConnection.Connected)
 				{
 					return string.Format("正連線到 {0}...開啟到主機的連線， 在連接埠 {1}: 連線成功", domain, port);
 				}
@@ -59,7 +60,7 @@ public class TelnetController : ControllerBase
 				delay: TimeSpan.FromSeconds(1),
 					cancellationToken: HttpContext.RequestAborted)
 					.ConfigureAwait(false);
-			} while (timeoutCount < timeoutMaxCount && !tcpClient.Connected);
+			} while (timeoutCount < timeoutMaxCount && !tcpConnection.Connected);
 
 			// show result
 			return string.Format("正連線到 {0}...無法開啟到主機的連線， 在連接埠 {1}: 逾時連線{2}秒", domain, port, timeoutMaxCount);
